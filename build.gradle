@@ -1,18 +1,5 @@
-buildscript {
-    repositories {
-        maven { url 'https://maven.aliyun.com/repository/jcenter' }
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:2.2.3'
-    }
+plugins {
+    id 'com.android.application' version '9.0.0' apply false
 }
-allprojects {
-    repositories {
-        maven { url 'https://maven.aliyun.com/repository/jcenter' }
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
-    }
-}
+
 task clean(type: Delete) { delete rootProject.buildDir }

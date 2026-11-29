@@ -6,12 +6,8 @@
     <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="56dp"
         android:background="@color/theme_green" android:gravity="center_vertical"
         android:paddingLeft="8dp" android:paddingRight="8dp">
-        <TextView android:id="@+id/btnPrev" android:layout_width="44dp" android:layout_height="44dp"
-            android:text="‹" android:textSize="30sp" android:textColor="#FFFFFF" android:gravity="center"/>
-        <TextView android:id="@+id/tvTitle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp"
+        <TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="44dp"
             android:text="2026年11月" android:textSize="18sp" android:textColor="#FFFFFF" android:gravity="center"/>
-        <TextView android:id="@+id/btnNext" android:layout_width="44dp" android:layout_height="44dp"
-            android:text="›" android:textSize="30sp" android:textColor="#FFFFFF" android:gravity="center"/>
     </LinearLayout>
 
     <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="34dp"
@@ -25,9 +21,11 @@
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="六" android:gravity="center" android:textColor="@color/theme_green" android:textSize="13sp"/>
     </LinearLayout>
 
-    <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:numColumns="7" android:verticalSpacing="1dp" android:horizontalSpacing="1dp"
-        android:padding="2dp" android:stretchMode="columnWidth" android:gravity="center"/>
+    <FrameLayout android:id="@+id/gridContainer" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <GridView android:id="@+id/grid" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:numColumns="7" android:verticalSpacing="1dp" android:horizontalSpacing="1dp"
+            android:padding="2dp" android:stretchMode="columnWidth" android:gravity="center"/>
+    </FrameLayout>
 
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/theme_green"/>
 

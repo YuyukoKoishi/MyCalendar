@@ -4,14 +4,20 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.view.animation.TranslateAnimation;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.GridView;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -25,6 +31,7 @@ public class MainActivity extends Activity {
 
     private TextView tvTitle, tvNotePreview;
     private GridView grid;
+    private FrameLayout gridContainer;
     private ScrollView noteScroll;
     private SharedPreferences prefs;
     private DayAdapter adapter;
@@ -62,6 +69,7 @@ public class MainActivity extends Activity {
         tvNotePreview = (TextView) findViewById(R.id.tvNotePreview);
         noteScroll = (ScrollView) findViewById(R.id.noteScroll);
         grid = (GridView) findViewById(R.id.grid);
+        gridContainer = (FrameLayout) findViewById(R.id.gridContainer);
         bgSel = getResources().getDrawable(R.drawable.cell_selected);
         bgToday = getResources().getDrawable(R.drawable.cell_today);
         bgTodaySel = getResources().getDrawable(R.drawable.cell_today_selected);
@@ -79,12 +87,6 @@ public class MainActivity extends Activity {
                 adapter.notifyDataSetChanged();
                 refreshNotePreview();
             }
-        });
-        findViewById(R.id.btnPrev).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { shiftMonth(-1); }
-        });
-        findViewById(R.id.btnNext).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { shiftMonth(1); }
         });
         tvTitle.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -128,12 +130,23 @@ public class MainActivity extends Activity {
             touchStartX = ev.getX(); touchStartY = ev.getY();
         } else if (ev.getAction() == MotionEvent.ACTION_UP) {
             float dx = ev.getX() - touchStartX, dy = ev.getY() - touchStartY;
-            if (Math.abs(dx) > 100 && Math.abs(dx) > Math.abs(dy) * 2 && dx > 0 && touchStartY > 300) {
-                openNoteEdit(); overridePendingTransition(R.anim.slide_in_from_left, R.anim.hold); return true;
-            }
-            if (Math.abs(dy) > 130 && Math.abs(dy) > Math.abs(dx) * 2 && dy < 0 && touchStartY > 300) {
-                startActivity(new Intent(this, NoteListActivity.class));
-                overridePendingTransition(R.anim.slide_in_from_bottom, R.anim.hold); return true;
+            switch (Gestures.classifyMain(dx, dy, touchStartY)) {
+                case NEXT_MONTH:
+                    shiftMonthWithAnimation(1);
+                    return true;
+                case PREV_MONTH:
+                    shiftMonthWithAnimation(-1);
+                    return true;
+                case EDIT_NOTE:
+                    openNoteEdit();
+                    overridePendingTransition(R.anim.slide_in_from_top, R.anim.hold);
+                    return true;
+                case OPEN_LIST:
+                    startActivity(new Intent(this, NoteListActivity.class));
+                    overridePendingTransition(R.anim.slide_in_from_bottom, R.anim.hold);
+                    return true;
+                default:
+                    break;
             }
         }
         return super.dispatchTouchEvent(ev);
@@ -185,6 +198,35 @@ public class MainActivity extends Activity {
         if (curMonth < 0) { curMonth = 11; curYear--; }
         if (curMonth > 11) { curMonth = 0; curYear++; }
         render();
+    }
+
+    private void shiftMonthWithAnimation(final int delta) {
+        grid.setDrawingCacheEnabled(true);
+        grid.buildDrawingCache();
+        final Bitmap oldMonth = Bitmap.createBitmap(grid.getDrawingCache());
+        grid.setDrawingCacheEnabled(false);
+
+        final ImageView snapshot = new ImageView(this);
+        snapshot.setImageBitmap(oldMonth);
+        gridContainer.addView(snapshot, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, grid.getHeight()));
+
+        int inAnim = delta > 0 ? R.anim.slide_in_from_right : R.anim.slide_in_from_left;
+        grid.startAnimation(AnimationUtils.loadAnimation(this, inAnim));
+        shiftMonth(delta);
+
+        final int distance = delta > 0 ? -grid.getWidth() : grid.getWidth();
+        TranslateAnimation out = new TranslateAnimation(0, distance, 0, 0);
+        out.setDuration(260);
+        out.setAnimationListener(new Animation.AnimationListener() {
+            @Override public void onAnimationStart(Animation a) {}
+            @Override public void onAnimationRepeat(Animation a) {}
+            @Override public void onAnimationEnd(Animation a) {
+                gridContainer.removeView(snapshot);
+                oldMonth.recycle();
+            }
+        });
+        snapshot.startAnimation(out);
     }
 
     private void render() {

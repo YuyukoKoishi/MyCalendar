@@ -35,13 +35,7 @@ public class NoteEditActivity extends Activity {
         etNote.setSelection(etNote.getText().length());
 
         ((Button) findViewById(R.id.btnSave)).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String text = etNote.getText().toString().trim();
-                if (text.length() == 0) prefs.edit().remove(key).apply();
-                else prefs.edit().putString(key, text).apply();
-                finish();
-                overridePendingTransition(0, R.anim.slide_out_to_left);
-            }
+            @Override public void onClick(View v) { saveAndClose(); }
         });
     }
 
@@ -51,13 +45,20 @@ public class NoteEditActivity extends Activity {
             startX = ev.getX(); startY = ev.getY();
         } else if (ev.getAction() == MotionEvent.ACTION_UP) {
             float dx = ev.getX() - startX, dy = ev.getY() - startY;
-            if (dx < -130 && Math.abs(dx) > Math.abs(dy) * 2) {
-                finish();
-                overridePendingTransition(0, R.anim.slide_out_to_left);
+            if (Gestures.isEditExit(dx, dy)) {
+                saveAndClose();
+                overridePendingTransition(0, R.anim.slide_out_to_top);
                 return true;
             }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    private void saveAndClose() {
+        String text = etNote.getText().toString().trim();
+        if (text.length() == 0) prefs.edit().remove(key).apply();
+        else prefs.edit().putString(key, text).apply();
+        finish();
     }
 
     @Override public void onBackPressed() {
